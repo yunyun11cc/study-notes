@@ -24,13 +24,49 @@ startsWith(prefix) 判断是否有已插入的单词以 prefix 开头。
 
 class Trie:
     def __init__(self) -> None:
-        pass
+        self.root = [[0, False, None] for _ in range(26)]
 
     def insert(self, word: str) -> None:
-        pass
-
+        curr = self.root
+        
+        for i, ch in enumerate(word):
+            idx = ord(ch) - ord('a')
+            n = len(word) - 1
+            if i == n:  # 已经到最后一个字符了
+                curr[idx][1] = True
+                        
+            if curr[idx][0] == 0:
+                curr[idx][0] = 1
+                next_arr = [[0, False, None] for _ in range(26)]
+                curr[idx][2] = next_arr
+                curr = next_arr
+            else:
+                curr = curr[idx][2]
+            
+                
     def search(self, word: str) -> bool:
-        pass
+        curr = self.root
+        n = len(word) - 1
+        
+        for i, ch in enumerate(word):
+            idx = ord(ch) - ord('a')
+            if curr[idx][0] != 1:
+                return False
+            
+            if i == n:
+                if curr[idx][1]:
+                    return True
+                else:
+                    return False
+            curr = curr[idx][2]
 
     def startsWith(self, prefix: str) -> bool:
-        pass
+        curr = self.root
+                
+        for ch in prefix:
+            idx = ord(ch) - ord('a')
+            if curr[idx][0] != 1:
+                return False
+            curr = curr[idx][2]
+        
+        return True
