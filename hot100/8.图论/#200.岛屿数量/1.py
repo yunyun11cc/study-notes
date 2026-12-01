@@ -24,27 +24,25 @@
 
 class Solution:
     def numIslands(self, grid: list[list[str]]) -> int:
-        self.m=len(grid) # 行数
-        self.n=len(grid[0]) # 列数
-        count=0
+        if not grid or not grid[0]:
+            return 0
         
-        def dfs(r,c):
-            if r<0 or r>self.m-1 or c<0 or c>self.n-1:
-                return
-                                
-            if  grid[r][c]!='1': # 不是 1 就直接返回
-                return
-                                    
-            grid[r][c]='#'
-            dfs(r-1,c)
-            dfs(r+1,c)
-            dfs(r,c-1)
-            dfs(r,c+1)
+        m, n = len(grid), len(grid[0])
+        DIRS = ((-1, 0), (1, 0), (0, -1), (0, 1))
         
-        for r in range(self.m):
-            for c in range(self.n):
-                if grid[r][c]=='1':
-                    count+=1
-                    dfs(r,c) # 开始清理所有连通的 1
+        def dfs(r: int, c: int) -> None:
+            if not (0 <= r < m and 0 <= c < n) or grid[r][c] != '1':
+                return
+            grid[r][c] = '#'
+            for dr, dc in DIRS:
+                dfs(r + dr, c + dc)
+        
+        count = 0
+        for r in range(m):
+            for c in range(n):
+                if grid[r][c] == '1':
+                    count += 1
+                    dfs(r, c)
+        # 若要求不破坏入参 grid，可在此处把 '#' 统一还原为 '1'
         
         return count
