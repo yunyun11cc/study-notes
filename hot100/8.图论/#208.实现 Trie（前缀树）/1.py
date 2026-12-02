@@ -19,54 +19,55 @@ startsWith(prefix) 判断是否有已插入的单词以 prefix 开头。
 """
 
 
+# 1. 节点建模：TrieNode 存 26 位 children 数组和 is_end 标记，Trie 初始化虚拟根节点 root（字符存在边下标，不在节点内）
+# 2. 插入 insert：从 root 出发，逐字符算 idx = ord(ch) - ord('a')，槽位为空则按需新建 TrieNode，推进 curr；循环结束令 curr.is_end = True
+# 3. 查询复用：抽 _find_node 顺着路径走到落脚节点（中断返 None）；search 判节点非空且 is_end 为 True，startsWith 仅判节点非空
 
+
+class TrieNode:
+    def __init__(self) -> None:
+        self.children = [None] * 26  # 26 个小写字母对应的子节点槽位
+        self.is_end = False          # 标记是否有单词在此节点结束
 
 
 class Trie:
     def __init__(self) -> None:
-        self.root = [[0, False, None] for _ in range(26)]
+        self.root = TrieNode()  # 虚拟根节点，不存字符
 
     def insert(self, word: str) -> None:
         curr = self.root
-        
-        for i, ch in enumerate(word):
-            idx = ord(ch) - ord('a')
-            n = len(word) - 1
-            if i == n:  # 已经到最后一个字符了
-                curr[idx][1] = True
-                        
-            if curr[idx][0] == 0:
-                curr[idx][0] = 1
-                next_arr = [[0, False, None] for _ in range(26)]
-                curr[idx][2] = next_arr
-                curr = next_arr
-            else:
-                curr = curr[idx][2]
-            
-                
-    def search(self, word: str) -> bool:
-        curr = self.root
-        n = len(word) - 1
-        
-        for i, ch in enumerate(word):
-            idx = ord(ch) - ord('a')
-            if curr[idx][0] != 1:
-                return False
-            
-            if i == n:
-                if curr[idx][1]:
-                    return True
-                else:
-                    return False
-            curr = curr[idx][2]
 
-    def startsWith(self, prefix: str) -> bool:
+        for ch in word:
+            idx = ord(ch) - ord('a')
+
+            # 路不通时按需开辟下一层节点
+            if curr.children[idx] is None:
+                curr.children[idx] = TrieNode()
+
+            curr = curr.children[idx]
+
+        # 循环结束，curr 正好停在末字符节点上
+        curr.is_end = True
+
+    def _find_node(self, prefix: str):
+        """顺着 prefix 往下走，走通返回落脚节点，中断返回 None"""
         curr = self.root
-                
+
         for ch in prefix:
             idx = ord(ch) - ord('a')
-            if curr[idx][0] != 1:
-                return False
-            curr = curr[idx][2]
-        
-        return True
+
+            if curr.children[idx] is None:
+                return None
+
+            curr = curr.children[idx]
+
+        return curr
+
+    def search(self, word: str) -> bool:
+        node = self._find_node(word)
+
+        # 路径存在且必须是完整单词结尾
+        return node is not None and node.is_end
+
+    def startsWith(self, prefix: str) -> bool:
+        return self._find_node(prefix) is not None
