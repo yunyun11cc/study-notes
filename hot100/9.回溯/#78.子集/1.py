@@ -14,14 +14,18 @@
 
 class Solution:
     def subsets(self, nums: list[int]) -> list[list[int]]:
-        ans = [[]]
+        ans, res = [[]], []
         n = len(nums)
         
-        for i in range(n):
-            size = len(ans)
-            for j in range(size):
-                tmp = ans[j].copy()
-                tmp.append(nums[i])
-                ans.append(tmp)
+        def dfs(j):
+            for i in range(j, n):
+                res.append(nums[i])
+                ans.append(res[:])
+                dfs(i+1)
+                res.pop()
+
+            return
+        
+        dfs(0)
                 
         return ans
