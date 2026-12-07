@@ -18,4 +18,31 @@
 
 class Solution:
     def letterCombinations(self, digits: str) -> list[str]:
-        pass
+        letter_map = {'2': "abc", '3': "def",
+                      '4': "ghi", '5': "jkl",
+                      '6': "mno", '7': "pqrs",
+                      '8': "tuv", '9': "wxyz"} # 字符映射表
+        ans, path = [], []
+        n = len(digits)
+        
+        def dfs(i):
+            if len(path) == n:
+                letter = "".join(path)
+                ans.append(letter)
+                return
+            
+            # 在 digits 中拿到对应的数字
+            curr_letter = letter_map[digits[i]]
+            for ch in curr_letter:
+                path.append(ch)
+                dfs(i+1)
+                path.pop()
+            
+            return
+                    
+        dfs(0)
+        
+        return ans
+                    
+            
+        
