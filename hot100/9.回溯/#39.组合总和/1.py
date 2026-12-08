@@ -18,4 +18,26 @@ candidates 中的同一个数字可以无限制重复被选取。如果至少一
 
 class Solution:
     def combinationSum(self, candidates: list[int], target: int) -> list[list[int]]:
-        pass
+        ans, res = [], []
+        
+        def dfs(start, sum):
+            if sum == target:
+                ans.append(res[:])
+                return
+            
+            if sum > target:
+                return
+            
+            for i in range(start, len(candidates)):
+                sum += candidates[i]
+                res.append(candidates[i])
+                    
+                dfs(i, sum)
+                sum -= candidates[i]
+                res.pop()
+
+            return
+        
+        dfs(0, 0)
+        
+        return ans

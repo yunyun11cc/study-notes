@@ -13,4 +13,28 @@
 
 class Solution:
     def generateParenthesis(self, n: int) -> list[str]:
-        pass
+        ans, res = [], []
+        
+        def dfs(left, right):
+            if left == n:
+                tmp = res[:]
+                for _ in range(n - right):
+                    tmp.append(')')
+                ans.append("".join(tmp))
+                return
+            
+            if left < n:
+                res.append('(')
+                dfs(left+1, right)
+                res.pop()
+            
+            if right < left:
+                res.append(')')
+                dfs(left, right+1)
+                res.pop()
+            
+            return
+        
+        dfs(0, 0)
+
+        return ans

@@ -18,4 +18,41 @@
 
 class Solution:
     def exist(self, board: list[list[str]], word: str) -> bool:
-        pass
+        m = len(board)
+        n = len(board[0])
+        start = []
+        DIRS = ((-1, 0), (1, 0), (0, -1), (0, 1))
+        
+        for r in range(m):
+            for c in range(n):
+                if board[r][c] == word[0]:
+                    start.append((r, c)) # 找到要遍历的起点
+        
+        if len(start) == 0: # 没有起点
+            return False
+        
+        def dfs(i, r, c):
+            if not (0<=r<m and 0<=c<n) or board[r][c] == '#':
+                return False # 返回上一层
+            
+            if board[r][c] != word[i]: # 字符不匹配直接返回 False
+                return False
+            
+            if i == len(word)-1: # 最后一个字符匹配返回 True
+                return True
+            
+            board[r][c] = '#'
+            for dr, dc in DIRS:  # 递归四个领居，
+                nr, nc = r+dr, c+dc
+                if dfs(i+1, nr, nc): 
+                    return True
+            board[r][c] = word[i]
+            
+            return False
+            
+        
+        for r, c in start:
+            if dfs(0, r, c):
+                return True
+            
+        return False
