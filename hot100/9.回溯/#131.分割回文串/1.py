@@ -12,5 +12,43 @@
 
 
 class Solution:
+    def _check(self, s):
+        left, right = 0, len(s) - 1
+        
+        while left<=right:
+            if s[left] != s[right]:
+                return False
+
+            left += 1
+            right -= 1
+        
+        return True
+
+        
     def partition(self, s: str) -> list[list[str]]:
-        pass
+        ans, res = [], []
+        n = len(s)
+        
+        def dfs(start):
+            if start == n:
+                ans.append(res[:])
+                return
+            
+            for end in range(start, n):  # length 是当前要分割的子串的长度
+                sub = s[start:end+1]
+                
+                if not self._check(sub): # 检查当前子串，如果不是回文直接剪枝
+                    continue
+                
+                res.append(sub)
+                dfs(end+1)
+                res.pop()
+            
+            return
+        
+        dfs(0)
+        
+        return ans
+        
+                
+            
