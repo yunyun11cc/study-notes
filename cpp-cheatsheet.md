@@ -35,6 +35,9 @@
 | 拼接 | `s += text` / `s.push_back(ch)` | `+=` 可追加字符串，`push_back` 只接收单个字符。 |
 | 查找 | `s.find(text, pos)` / `s.find(ch, pos)` | 从下标 `pos` 开始查找，默认从 `0` 开始；找不到返回 `std::string::npos`。 |
 | 截取 | `s.substr(pos, len)` | `pos` 是起始下标，`len` 是长度。省略 `len` 就取到末尾；`pos > s.size()` 会抛出异常。 |
+| 字符转字符串 | `std::string(1, ch)` / `std::string(n, ch)` | 构造由 `1` 个或 `n` 个字符 `ch` 组成的字符串；常用于向 `stack<string>` 压入单字符。 |
+| 字符类型判断 | `std::isdigit(ch)` / `std::isalpha(ch)` / `std::isalnum(ch)` | 头文件 `<cctype>`，分别判断数字、字母、字母或数字；参数是 `char`（非 `string`）。 |
+| 字符串与数字互转 | `std::stoi(s)` / `std::stoll(s)` / `std::to_string(num)` | `stoi`/`stoll` 将数字串转为 `int`/`long long`（非空且合法）；`to_string` 将数值转为字符串。 |
 
 ## 哈希表和集合
 
