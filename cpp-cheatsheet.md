@@ -2,6 +2,8 @@
 
 适用 C++17。按题目给定的函数签名提交，通常不用自己写 `main` 或处理输入输出。用 `⌘F` / `Ctrl+F` 搜函数名，或从目录跳转。
 
+> **维护原则（极简模式）**：新增或修改条目时不写长篇原理，每条只保留 **写法**（1~3 个最小常用片段）、**返回值 / 副作用**（1 句话：是否原地修改、返回迭代器还是值）、**避坑**（1 句话点出最易写错的点，无则填 `—`）。
+
 - [vector 动态数组](#vector-动态数组)
 - [string 字符串](#string-字符串)
 - [哈希表和集合](#哈希表和集合)
@@ -10,86 +12,89 @@
 - [链表和树的指针](#链表和树的指针)
 - [遍历和 pair](#遍历和-pair)
 
-`T` 是元素类型，`K`、`V` 分别是键和值的类型；`x` 是操作的值，`it` 是迭代器。表中的名称都是语法占位符。
+`T`、`K`、`V` 为类型占位符；`x` 为值，`it` 为迭代器。
 
 ## vector 动态数组
 
 头文件：`<vector>`
 
-| 操作 | 写法 | 参数和注意点 |
-| --- | --- | --- |
-| 创建 | `std::vector<T> v;` / `std::vector<T> v(n, value);` | 前者为空；后者有 `n` 个元素，每个都是 `value`。 |
-| 创建二维数组 | `std::vector<std::vector<T>> grid(rows, std::vector<T>(cols, value));` | `rows` 是行数，`cols` 是列数。 |
-| 访问 | `v[i]` / `v.front()` / `v.back()` | `i` 从 `0` 开始，`[]` 不检查越界；首尾访问要求非空。 |
-| 长度和判空 | `v.size()` / `v.empty()` | `size()` 返回无符号整数。空容器的 `v.size() - 1` 会下溢。 |
-| 末尾增删 | `v.push_back(x)` / `v.pop_back()` | `pop_back()` 不返回元素，且要求非空；扩容时旧迭代器、指针和引用会失效。 |
-| 按位置删除 | `v.erase(it)` | 参数是指向待删元素的迭代器；返回删除后的下一个位置，可能是 `v.end()`。删除处及之后的旧迭代器失效。 |
+| 操作 | 写法 | 返回值 / 副作用 | 避坑 |
+| --- | --- | --- | --- |
+| 创建 | `std::vector<T> v;` / `std::vector<T> v(n, val);` | 初始化为空或 `n` 个 `val`。 | — |
+| 二维数组 | `std::vector<std::vector<T>> g(r, std::vector<T>(c, val));` | 创建 `r` 行 `c` 列二维数组。 | 先写行数 `r`，再写列数 `c`。 |
+| 访问 | `v[i]` / `v.front()` / `v.back()` | 返回元素引用。 | `[]` 不查越界；`front()`/`back()` 要求非空。 |
+| 长度/判空 | `v.size()` / `v.empty()` | 返回元素个数（`size_t`）/ 是否为空（`bool`）。 | `size()` 是无符号数，空容器做 `v.size() - 1` 会下溢。 |
+| 末尾增删 | `v.push_back(x)` / `v.pop_back()` | 原地增删末尾元素，均返回 `void`。 | `pop_back()` 不返回值且要求非空；扩容会使旧迭代器/引用失效。 |
+| 按位删除 | `v.erase(it)` | 原地删除 `it` 处元素，返回下一个位置的迭代器（可能为 `v.end()`）。 | 参数是迭代器不是下标；删除处及之后的旧迭代器失效。 |
 
 ## string 字符串
 
-头文件：`<string>`
+头文件：`<string>`（字符判断用 `<cctype>`）
 
-| 操作 | 写法 | 参数和注意点 |
-| --- | --- | --- |
-| 创建和访问 | `std::string s;` / `s[i]` / `s.size()` | 先检查 `i < s.size()` 再访问字符。 |
-| 拼接 | `s += text` / `s.push_back(ch)` | `+=` 可追加字符串，`push_back` 只接收单个字符。 |
-| 查找 | `s.find(text, pos)` / `s.find(ch, pos)` | 从下标 `pos` 开始查找，默认从 `0` 开始；找不到返回 `std::string::npos`。 |
-| 截取 | `s.substr(pos, len)` | `pos` 是起始下标，`len` 是长度。省略 `len` 就取到末尾；`pos > s.size()` 会抛出异常。 |
-| 字符转字符串 | `std::string(1, ch)` / `std::string(n, ch)` | 构造由 `1` 个或 `n` 个字符 `ch` 组成的字符串；常用于向 `stack<string>` 压入单字符。 |
-| 字符类型判断 | `std::isdigit(ch)` / `std::isalpha(ch)` / `std::isalnum(ch)` | 头文件 `<cctype>`，分别判断数字、字母、字母或数字；参数是 `char`（非 `string`）。 |
-| 字符串与数字互转 | `std::stoi(s)` / `std::stoll(s)` / `std::to_string(num)` | `stoi`/`stoll` 将数字串转为 `int`/`long long`（非空且合法）；`to_string` 将数值转为字符串。 |
+| 操作 | 写法 | 返回值 / 副作用 | 避坑 |
+| --- | --- | --- | --- |
+| 创建/访问 | `std::string s;` / `s[i]` / `s.size()` | `s[i]` 返回 `char&`，`size()` 返回长度。 | 访问前确保 `i < s.size()`。 |
+| 拼接 | `s += text` / `s.push_back(ch)` | 原地追加到末尾。 | `push_back` 只接单个 `char`，不能接字符串。 |
+| 查找 | `s.find(text, pos)` / `s.find(ch, pos)` | 从 `pos`（默认 `0`）起找，返回首下标；找不到返回 `std::string::npos`。 | 用 `!= std::string::npos` 判找到，不要直接和 `-1` 比较。 |
+| 截取 | `s.substr(pos, len)` | 返回新子串（不改原串）；省略 `len` 取到末尾。 | 第二个参数是**长度**不是结束下标；`pos > s.size()` 抛异常。 |
+| 字符转串 | `std::string(1, ch)` / `std::string(n, ch)` | 返回由 `1` 个或 `n` 个 `ch` 构成的新 `string`。 | 向 `stack<string>` 压单字符时必须这样转，不能直接压 `char`。 |
+| 字符判断 | `std::isdigit(ch)` / `std::isalpha(ch)` / `std::isalnum(ch)` | 返回非 0 表示真（需 `<cctype>`）。 | 参数是 `char` 不是 `string`，判断串首字符要写 `s[0]`。 |
+| 串数互转 | `std::stoi(s)` / `std::stoll(s)` / `std::to_string(num)` | 返回 `int`、`long long` 或 `string`（不改原值）。 | `stoi`/`stoll` 遇到空串、非数字或溢出直接抛异常。 |
 
 ## 哈希表和集合
 
-头文件：`<unordered_map>`、`<unordered_set>`；有序版本用 `<map>`、`<set>`。
+头文件：`<unordered_map>`、`<unordered_set>`；有序版 `<map>`、`<set>`。
 
-| 操作 | 写法 | 参数和注意点 |
-| --- | --- | --- |
-| 哈希表读写 | `std::unordered_map<K, V> m;` / `m[key]` | 键不存在时，`m[key]` 会插入新元素；如果值类型是整数，初始值为 `0`。 |
-| 哈希表查找 | `m.find(key)` / `m.count(key)` | `find` 返回迭代器，没找到返回 `m.end()`；`count` 返回 `0` 或 `1`。 |
-| 哈希集合 | `std::unordered_set<T> st;` / `st.insert(x)` / `st.count(x)` / `st.erase(x)` | 元素不重复，`count` 返回 `0` 或 `1`。 |
-| 有序表和集合 | `std::map<K, V> m;` / `std::set<T> st;` | 分别按键、元素排序，默认升序；哈希版本不保证遍历顺序。 |
+| 操作 | 写法 | 返回值 / 副作用 | 避坑 |
+| --- | --- | --- | --- |
+| 哈希表读写 | `std::unordered_map<K, V> m;` / `m[key]` | 返回值的引用；**键不存在会自动插入默认值**（整数为 `0`）。 | 只查存在性时别用 `m[key]`，会意外插入新键。 |
+| 哈希表查找 | `m.find(key)` / `m.count(key)` | `find` 返回迭代器（未找到返回 `m.end()`）；`count` 返回 `0` 或 `1`，无副作用。 | 取值用 `it->second`，解引用前先判 `it != m.end()`。 |
+| 哈希集合 | `std::unordered_set<T> st;` / `st.insert(x)` / `st.count(x)` / `st.erase(x)` | 原地增删并去重；`count` 返回 `0` 或 `1`。 | 不保证遍历顺序。 |
+| 有序表/集合 | `std::map<K, V> m;` / `std::set<T> st;` | 原地维护，按键/元素默认升序排列。 | 单次操作 $O(\log n)$，不需要有序时优先用 `unordered_`。 |
 
 ## 栈、队列和堆
 
-| 结构 | 声明 | 访问和增删 | 头文件 |
-| --- | --- | --- | --- |
-| 栈 | `std::stack<T> st;` | `top()` 看栈顶，`push(x)` 入栈，`pop()` 出栈。 | `<stack>` |
-| 队列 | `std::queue<T> q;` | `front()` 看队首，`push(x)` 从队尾加入，`pop()` 移除队首。 | `<queue>` |
-| 最大堆 | `std::priority_queue<T> pq;` | `top()` 看最大元素，`push(x)` 加入，`pop()` 移除堆顶。 | `<queue>` |
-| 最小堆 | `std::priority_queue<T, std::vector<T>, std::greater<T>> pq;` | 操作同上，`top()` 取最小元素。 | `<queue>`、`<vector>`、`<functional>` |
+头文件：`<stack>`、`<queue>`；最小堆另需 `<vector>`、`<functional>`。
 
-`pop()` 不返回元素。需要取出元素时先读取，再弹出；访问或弹出前先确认非空。
+| 操作 | 写法 | 返回值 / 副作用 | 避坑 |
+| --- | --- | --- | --- |
+| 栈 | `std::stack<T> st;` / `st.push(x)` / `st.top()` / `st.pop()` | `top()` 返回栈顶引用；`push`/`pop` 原地修改且返回 `void`。 | `pop()` 不返回值，需先 `top()` 再 `pop()`；操作前必判 `!st.empty()`。 |
+| 队列 | `std::queue<T> q;` / `q.push(x)` / `q.front()` / `q.pop()` | `front()` 返回队首引用；`push` 入队尾、`pop` 删队首（返回 `void`）。 | 看队首是 `front()` 不是 `top()`；空队访问/弹出是 UB。 |
+| 最大堆 | `std::priority_queue<T> pq;` / `pq.push(x)` / `pq.top()` / `pq.pop()` | `top()` 返回最大值常引用；`push`/`pop` 原地维护堆（返回 `void`）。 | 默认就是大顶堆；`top()` 只读不能直接修改。 |
+| 最小堆 | `std::priority_queue<T, std::vector<T>, std::greater<T>> pq;` | 同上，`top()` 返回最小值常引用。 | 三个模板参数缺一不可，且需包含 `<vector>` 和 `<functional>`。 |
 
 ## 迭代器和标准算法
 
-`v.begin()` 是起始位置，`v.end()` 是末尾之后的位置，不能解引用；空容器两者相等。下面的 `first, last` 是迭代器，表示左闭右开区间 `[first, last)`。
+头文件：`<algorithm>`（`accumulate` 用 `<numeric>`）。`v.begin()` 为起始，`v.end()` 为末尾之后；`[first, last)` 均为左闭右开区间。
 
-| 操作 | 写法 | 参数和注意点 | 头文件 |
+| 操作 | 写法 | 返回值 / 副作用 | 避坑 |
 | --- | --- | --- | --- |
-| 排序 | `std::sort(first, last)` / `std::sort(first, last, comp)` | 默认升序，直接修改原区间。`comp(a, b)` 表示 `a` 是否应排在 `b` 前面，不能用 `<=`。 | `<algorithm>` |
-| 线性查找 | `std::find(first, last, x)` | 返回第一个等于 `x` 的位置；找不到返回 `last`。 | `<algorithm>` |
-| 二分下界 | `std::lower_bound(first, last, x)` | 对升序区间，返回第一个 `>= x` 的位置；可能返回 `last`。 | `<algorithm>` |
-| 二分上界 | `std::upper_bound(first, last, x)` | 对升序区间，返回第一个 `> x` 的位置；可能返回 `last`。 | `<algorithm>` |
-| 反转和填充 | `std::reverse(first, last)` / `std::fill(first, last, value)` | 直接修改原区间；`value` 是填入的值。 | `<algorithm>` |
-| 累加 | `std::accumulate(first, last, init)` | `init` 是初始值，也决定累加类型；总和可能很大时用 `long long` 类型的初始值。 | `<numeric>` |
+| 排序 | `std::sort(first, last)` / `std::sort(first, last, comp)` | 原地排序（默认升序），返回 `void`。 | 自定义 `comp(a, b)` 必须严格弱序，绝不能用 `<=` 或 `>=`。 |
+| 线性查找 | `std::find(first, last, x)` | 返回首个等于 `x` 的迭代器；未找到返回 `last`。 | `last`（如 `v.end()`）不能解引用，使用前先判 `it != last`。 |
+| 二分下界 | `std::lower_bound(first, last, x)` | 返回升序区间中首个 `>= x` 的迭代器（可能为 `last`）。 | 仅适用于已升序区间；转下标用 `it - v.begin()`。 |
+| 二分上界 | `std::upper_bound(first, last, x)` | 返回升序区间中首个 `> x` 的迭代器（可能为 `last`）。 | 注意与 `lower_bound` 的 `>=` / `>` 区别。 |
+| 反转 | `std::reverse(first, last)` | 原地反转区间元素，返回 `void`。 | 没有返回值，不能写成 `s = std::reverse(...)`。 |
+| 填充 | `std::fill(first, last, val)` | 原地将区间全部覆写为 `val`，返回 `void`。 | 只覆写已有元素，不会改变容器大小。 |
+| 累加 | `std::accumulate(first, last, init)` | 返回以 `init` 为初值的累加和（不改原区间）。 | 累加类型由 `init` 决定，防溢出需传 `0LL` 而非 `0`。 |
 
 ## 链表和树的指针
 
-`ListNode` 和 `TreeNode` 通常由题目提供。`p`、`q` 表示节点指针。
+`ListNode` 和 `TreeNode` 通常由题目提供，`p`、`q` 为节点指针。
 
-| 操作 | 写法 | 注意点 |
-| --- | --- | --- |
-| 声明和判空 | `ListNode* p = nullptr;` / `TreeNode* p = nullptr;` / `p == nullptr` | `nullptr` 表示没有指向节点。 |
-| 访问节点成员 | `p->val` / `p->next` / `p->left` / `p->right` | `->` 用于通过指针访问成员；`p` 必须指向有效节点。 |
-| 移动指针 | `p = q` / `p = p->next` | 只改变 `p` 指向的位置，不改变节点之间的连接。 |
-| 修改连接 | `p->next = q` / `p->left = q` / `p->right = q` | 修改 `p` 所指节点的成员。如果后面还要访问旧连接，先保存旧指针。 |
+| 操作 | 写法 | 返回值 / 副作用 | 避坑 |
+| --- | --- | --- | --- |
+| 声明/判空 | `ListNode* p = nullptr;` / `p == nullptr` | 初始化空指针 / 返回是否为空。 | 裸指针不初始化是野指针，解引用前必判空。 |
+| 访问成员 | `p->val` / `p->next` / `p->left` / `p->right` | 访问所指节点成员。 | `p` 为 `nullptr` 时用 `->` 直接崩溃。 |
+| 移动指针 | `p = q` / `p = p->next` | 只改变量 `p` 自身指向，不改链表/树结构。 | — |
+| 修改连接 | `p->next = q` / `p->left = q` / `p->right = q` | 原地修改节点内部的指针成员。 | 改断旧连接前，若后续还需访问原节点必须先保存旧指针。 |
 
 ## 遍历和 pair
 
-| 操作 | 写法 | 注意点 |
-| --- | --- | --- |
-| 按值遍历 | `for (auto x : v)` | 对普通容器元素，`x` 是副本。 |
-| 按引用遍历 | `for (auto& x : v)` / `for (const auto& x : v)` | 前者可修改原元素（若元素本身可写）；后者只读且不复制。 |
-| 保存两个值 | `std::pair<A, B>` / `p.first` / `p.second` | `A`、`B` 是两个值的类型；头文件是 `<utility>`。此处 `p` 是 `pair` 对象。 |
-| 拆开两个值 | `auto [a, b] = p;` / `const auto& [a, b] = p;` | C++17 结构化绑定；前者复制 `pair`，后者只读引用原对象。 |
+`pair` 头文件：`<utility>`。
+
+| 操作 | 写法 | 返回值 / 副作用 | 避坑 |
+| --- | --- | --- | --- |
+| 按值遍历 | `for (auto x : v)` | 复制元素到 `x`，不改原容器。 | 修改 `x` 不影响原容器；元素为 `string`/`vector` 时拷贝开销大。 |
+| 按引用遍历 | `for (auto& x : v)` / `for (const auto& x : v)` | 直接引用原元素；前者可原地修改，后者只读零拷贝。 | 遍历期间不要增删原容器元素（会导致迭代器失效）。 |
+| `pair` | `std::pair<A, B> p;` / `p.first` / `p.second` | 打包两个值，支持默认字典序比较。 | — |
+| 结构化绑定 | `auto [a, b] = p;` / `const auto& [a, b] = p;` | C++17 解包 `pair`；前者拷贝，后者只读引用。 | 遍历 `map` 时常用 `for (const auto& [k, v] : m)`。 |

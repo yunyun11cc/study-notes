@@ -52,7 +52,7 @@ public:
                     sub_s += ch;
                     st.pop(); // 处理完以后弹出栈顶元素
                 }
-                st.pop(); //把栈顶残留的 ] 弹出
+                st.pop(); //把栈顶残留的 [ 弹出
 
                 //开始遇到数字，拼接数字
                 string sub_dig;
