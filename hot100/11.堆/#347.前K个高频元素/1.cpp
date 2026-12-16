@@ -23,38 +23,37 @@
 */
 
 class Solution {
+private:
+struct CmpSecond{
+    bool operator()(const std::pair<int,int>& a, const std::pair<int,int>& b) const{
+        return a.second > b.second; //小顶堆让更大的值下沉
+    }
+};
+
+
 public:
     std::vector<int> topKFrequent(std::vector<int>& nums, int k) {
-        std::unordered_map<int, int> Frequent;
+        std::unordered_map<int, int> hash;
         int n = nums.size();
 
         for (int i = 0; i < n; i++){
-            Frequent[nums[i]]++;
+            hash[nums[i]]++; //建哈希表 （元素：次数）
         }
 
-        std::vector<std::pair<int, int>> tmp; //利用数组反转哈希表
-        tmp.reserve(Frequent.size());
-
-        for (const auto& [key, val] : Frequent){
-            tmp.emplace_back(val, key);
-        }
+        std::vector<std::pair<int, int>> Frequent(hash.begin(), hash.end()); //将哈希表用pair存进数组内
         
-        Frequent.clear();
-        for (const auto& [key, val] : tmp) {
-            Frequent[key] = val;
-        }
-
-        std::priority_queue<int, std::vector<int>, std::greater<int>> topK; //小顶堆
-        for (const auto& [key, val] : Frequent){
-            topK.push(key);
+        //小顶堆让出现次数更大的pair下沉，且保证堆里面只保留k个pair
+        std::priority_queue<std::pair<int, int>, std::vector<std::pair<int, int>>, CmpSecond> topK; 
+        for (const auto& x : Frequent){ 
+            topK.push(x);
             if (topK.size() > k){
-                topK.pop();        // 弹出堆顶（当前最小值），只保留最大的 k 个
+                topK.pop();
             }
         }
-        
+
         std::vector <int> ans;
         while(!topK.empty()){
-            ans.push_back(Frequent[topK.top()]);
+            ans.push_back(topK.top().first);
             topK.pop();
         }
 
