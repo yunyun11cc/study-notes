@@ -26,52 +26,57 @@
 
 class Solution {
 private:
-    int quickselect(std::vector<int>& nums, int left, int right){
+    //一趟划分，把mid放到最终的位置上，返回基准落下的位置
+    int Partition(std::vector<int>& nums, int left, int right){
         int mid = (left + right) / 2;
         int pivot = nums[mid];
         std::swap(nums[left], nums[mid]); // 将基准放到数组的开头
 
         while(left < right){
-            while(nums[left] > nums[right]){
-                std::swap(nums[left], nums[right]);
-                left++;
-            }
-            
-            while(nums[left] < nums[right]){
-                std::swap(nums[left], nums[right]);
+            while(left < right && nums[right] >= pivot){
                 right--;
             }
+            nums[left] = nums[right];
+
+            while(left < right && nums[left] <= pivot){
+                left++;
+            }
+            nums[right] = nums[left];
         }
         nums[left] = pivot; // left 就是最后基准落下的位置
 
         return left;
     }
 
-    int quicksort(std::vector<int>& nums, int left, int right, int target){
-        if(left < right){
-            int res = quickselect(nums, left , right); //基准落下的位置
-            
-            while(res != target){
-                if(res < target){
-                    quicksort(nums, res+1, right, target);
-                }
-                else{
-                    quicksort(nums, left, res-1, target);
-                }
-            }
-            
-            return res;
+    void quicksort(std::vector<int>& nums, int left, int right, int target, int &ans){
+        if(left > right){
+            return;
         }
+        
+        ans = Partition(nums, left, right); // 对当前区间做一次划分拿到基准落下的位置
+        
+        //判断这一次的划分有没有落在我们的目标位置上
+        if(ans == target) return; 
+        
+        else if(ans < target){ //基准落在了目标的左边，去右边继续找
+            quicksort(nums, ans+1, right, target, ans);
+        }
+        else{
+            quicksort(nums, left, ans-1, target, ans);
+        }
+
+        return;
     }
     
 
 public:
     int findKthLargest(std::vector<int>& nums, int k) {
         int n = nums.size();
+        int ans = 0;
+        
+        quicksort(nums, 0, n-1, n-k, ans);
 
-        int ans = quicksort(nums, 0, n-1, n-k);
-
-        return ans;
+        return nums[ans];
 
     }
 };
