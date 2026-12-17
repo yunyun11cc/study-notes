@@ -16,9 +16,26 @@
 
 #include <vector>
 
+/*
+1.计算当前日期 i 卖出所能得到的利润，这一天卖出能让利润最大要求在前 0 - i-1 里面价格最小的时候买入
+2.当今天日期 i 过了以后呢，就看看今天 i 会不会成为过去的日期里面最小的价格
+3.对于第 0 天的最小买入就是当前自己的价格
+*/
+
+
 class Solution {
 public:
     int maxProfit(std::vector<int>& prices) {
-        
+        int min_price = prices[0];
+        int max_profit = 0;
+        int n = prices.size();
+
+        for (int i = 0; i < n; i++){
+            int profit = prices[i] - min_price; // 今天所能卖出的最大利润
+            max_profit = std::max(max_profit, profit);
+            min_price = std::min(min_price, prices[i]);
+        }
+
+        return max_profit;
     }
 };

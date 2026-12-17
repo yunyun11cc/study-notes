@@ -21,6 +21,29 @@
 class Solution {
 public:
     int jump(std::vector<int>& nums) {
-        
+        int n = nums.size();
+        int i = 0; //初始的位置为 0，i 作为我们每一次跳跃后的坐标
+        int count = 0; //最后走的总步数
+
+        while (i < n-1){
+            if (i + nums[i] >= n-1){
+                return count+1;
+            }
+
+            //在区间[i+1，i+nums[i]]里面找到最优的路径，找到 i+nums[i]最大的坐标
+            int _max = 0; //该路径最远可跳到的落点坐标
+            int j = i + 1; // 区间的起点
+            int k = i + nums[i];//区间的终点
+            while(j <= k){
+                if (j + nums[j] > _max){
+                    _max = j + nums[j];
+                    i = j;
+                }
+                j++;
+            }
+            count++;//找到下一个坐标 i 以后跳跃次数加 1
+        }
+
+        return count;
     }
 };
