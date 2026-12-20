@@ -17,6 +17,27 @@
 class Solution {
 public:
     std::vector<std::vector<int>> generate(int numRows) {
+        std::vector<std::vector<int>> ans(numRows);
+
+        ans[0] = {1};
         
+        int curr = 1; //curr 作为当前处理所在的层号
+
+        while (curr < numRows) {
+            int prev_len = ans[curr - 1].size(); // 记录上一层的长度
+
+            ans[curr].resize(prev_len + 1, 1); //将当前层数组初始化成全 1 数组
+
+            for (int i = 1; i < prev_len; ++i) {                    
+                int left = ans[curr - 1][i-1];
+                int right = ans[curr - 1][i];
+
+                ans[curr][i] = left + right;
+            }
+
+            curr++;
+        }
+        
+        return ans;
     }
 };

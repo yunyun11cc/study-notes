@@ -36,7 +36,7 @@ public:
         std::unordered_map<int, int> hash;
         int n = nums.size();
 
-        for (int i = 0; i < n; i++){
+        for (int i = 0; i < n; i++) {
             hash[nums[i]]++; //建哈希表 （元素：次数）
         }
 
@@ -44,15 +44,15 @@ public:
         
         //小顶堆让出现次数更大的pair下沉，且保证堆里面只保留k个pair
         std::priority_queue<std::pair<int, int>, std::vector<std::pair<int, int>>, CmpSecond> topK; 
-        for (const auto& x : Frequent){ 
+        for (const auto& x : Frequent) { 
             topK.push(x);
-            if (topK.size() > k){
+            if (topK.size() > k) {
                 topK.pop();
             }
         }
 
         std::vector <int> ans;
-        while(!topK.empty()){
+        while (!topK.empty()) {
             ans.push_back(topK.top().first);
             topK.pop();
         }
