@@ -23,6 +23,21 @@
 class Solution {
 public:
     int coinChange(std::vector<int>& coins, int amount) {
-        
+        //1.coins 是我们的步长集合，先把 coins 排序，从最小步长开始选。并且初始化 dp 状态数组，初始化成 amount+1 绝不可能走出的步数
+        // sort(coins.begin(), coins.end());
+        std::vector<int> dp(amount + 1, amount + 1);
+        dp[0] = 0;
+
+        //2.遍历所有的步数 1-amount，往前枚举所有的 step更新 dp 里面的最小步数
+        for (int i = 1; i <= amount; ++i) {
+            for (const auto& step : coins) {
+                if (step > i) continue;
+
+                dp[i] = std::min(dp[i], dp[i-step] + 1);
+            }
+        }
+
+        //3.返回最后的结果 dp[amount],如果小于 amount+1 正常返回，否则返回-1
+        return dp[amount] != amount + 1 ? dp[amount] : -1;
     }
 };
