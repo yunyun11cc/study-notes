@@ -21,6 +21,23 @@
 class Solution {
 public:
     int lengthOfLIS(std::vector<int>& nums) {
-        
+        // 初始化状态数组dp，所有的状态初始化为 1，因为所有的元素自己就是一个严格递增的序列。
+        // 用一个 max_length 来接住该子序列的最大长度并实时更新
+        const int n = nums.size();
+        std::vector<int> dp (n, 1);
+        int max_length = 1; // 初始值为 1，假设最大长度就为1，那么最后更新完max_length还是1
+
+        for (int i = 0; i < n; ++i) {
+            int prefix_length = 0;
+            for (int j = 0; j < i; ++j) {
+                if (nums[j] < nums[i]) {
+                    prefix_length = std::max(prefix_length, dp[j]);
+                }
+            }
+            dp[i] = dp[i] + prefix_length;
+            max_length = std::max(max_length, dp[i]);
+        }
+
+        return max_length;
     }
 };
